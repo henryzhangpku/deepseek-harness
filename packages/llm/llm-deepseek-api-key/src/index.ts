@@ -1,4 +1,4 @@
-/** API-key authentication, credential-gated discovery, and the official model listing for the official DeepSeek route. */
+/** API-key authentication, credential-gated discovery, and model listing for the official DeepSeek route. */
 import type { Context } from '@deepseek-ai/cordis'
 import { APP_IDENTITY, INVALID_CREDENTIAL_CODE, LlmError } from '@deepseek-ai/dsh-llm'
 import type { LlmModelBadge } from '@deepseek-ai/dsh-llm'

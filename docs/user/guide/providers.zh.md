@@ -12,7 +12,7 @@
 
 密钥是只写的。保存后，页面只会收到脱敏描述符，永远不会收到明文密钥。密钥存储在 `$DSH_HOME/.credentials.yaml` 中，settings 只保留它的凭据引用。
 
-保存了密钥且使用默认端点时，DeepSeek 的模型跟随 DeepSeek API 发布的列表。第一次需要模型时加载列表，使用期间约每十分钟在后台刷新一次，无法加载时退回内置模型。编辑**模型**一节会改用你自己的列表，不再跟随发布的列表；点**恢复默认**会重新跟随并重新加载。使用发布的列表时，卡片上显示的是内置模型，因此新发布的模型只出现在模型选择器中。列表、兜底和门控规则见 [API key 提供方参考](../../../packages/llm/llm-deepseek-api-key/README.zh.md)。
+保存了密钥且使用默认端点时，DeepSeek 的模型跟随 DeepSeek API 发布的列表。第一次需要模型时加载列表，使用期间约每十分钟在后台刷新一次，无法加载时退回内置模型。编辑**模型**一节会改用你自己的列表，不再跟随发布的列表；点**恢复默认**会重新跟随并重新加载。使用发布的列表时，卡片上显示的是内置模型，因此新发布的模型只出现在模型选择器中。指向网关的基础地址默认不跟随发布的列表；在 `cordis.patch.yml` 中为 `llm-deepseek` 条目设置 `modelListing: endpoint`，即可跟随该基础地址 origin 上的 `GET {origin}/models`。这是 profile 设置，不是模型页上的控件；默认值 `official` 只跟随官方 API 的列表，且密钥只对所配置的 origin 释放。列表、兜底和门控规则见 [API key 提供方参考](../../../packages/llm/llm-deepseek-api-key/README.zh.md)。
 
 ## 添加第三方提供商
 

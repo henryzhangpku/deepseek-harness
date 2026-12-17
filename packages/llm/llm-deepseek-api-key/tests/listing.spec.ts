@@ -25,17 +25,18 @@ afterEach(async () => {
   vi.restoreAllMocks()
 })
 
-/** Answer the official listing URL with `reply`; any other request fails, so nothing reaches the network. */
-function officialListing(reply: (request: Request, index: number) => Response) {
+/** Answer one listing URL with `reply`; any other request fails, so nothing reaches the network. */
+function listingRequests(url: string, reply: (request: Request, index: number) => Response) {
   const requests: Request[] = []
   vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
     const request = new Request(input, init)
-    if (request.url !== LISTING_URL) return Promise.reject(new Error(`unexpected request to ${request.url}`))
+    if (request.url !== url) return Promise.reject(new Error(`unexpected request to ${request.url}`))
     requests.push(request)
     return Promise.resolve(reply(request, requests.length - 1))
   })
   return requests
 }
+const officialListing = (reply: (request: Request, index: number) => Response) => listingRequests(LISTING_URL, reply)
 const listing = (...rows: object[]) => () => new Response(JSON.stringify({ object: 'list', data: rows }), { headers: { 'content-type': 'application/json' } })
 
 async function host(key: string | undefined = 'fixture-api-key') {
@@ -95,6 +96,31 @@ it('serves the built-in catalog on another endpoint without requesting a listing
   await ctx.plugin(ApiKey, { baseURL: 'http://127.0.0.1:9/anthropic' })
   expect(await ids(ctx)).toEqual(BUILT_IN)
   expect(requests).toEqual([])
+})
+
+it('follows the configured endpoint listing when modelListing selects the endpoint', async () => {
+  const url = 'http://127.0.0.1:9/models'
+  const badge = { text: 'Listed', tone: 'info' }
+  const requests = listingRequests(url, listing({ ...FLASH, client_metadata: { 'deepseek-harness': { badge } } }, PRO))
+  const { ctx } = await host()
+  await ctx.plugin(DeepSeekAuth)
+  await ctx.plugin(ApiKey, { baseURL: 'http://127.0.0.1:9/anthropic', modelListing: 'endpoint' })
+  const listed = await ctx.llm.listModels('deepseek-official')
+  expect(listed.map(model => [model.id, model.badge])).toEqual([['deepseek-flash', badge], ['deepseek-v4-pro', undefined]])
+  expect(requests.map(request => request.headers.get('x-api-key'))).toEqual(['fixture-api-key'])
+})
+
+it('follows the environment base URL listing when modelListing selects the endpoint', async () => {
+  vi.stubEnv('DEEPSEEK_BASE_URL', 'http://127.0.0.1:9/anthropic')
+  const url = 'http://127.0.0.1:9/models'
+  const badge = { text: 'Listed', tone: 'info' }
+  const requests = listingRequests(url, listing({ ...FLASH, client_metadata: { 'deepseek-harness': { badge } } }, PRO))
+  const { ctx } = await host()
+  await ctx.plugin(DeepSeekAuth)
+  await ctx.plugin(ApiKey, { modelListing: 'endpoint' })
+  const listed = await ctx.llm.listModels('deepseek-official')
+  expect(listed.map(model => [model.id, model.badge])).toEqual([['deepseek-flash', badge], ['deepseek-v4-pro', undefined]])
+  expect(requests.map(request => request.headers.get('x-api-key'))).toEqual(['fixture-api-key'])
 })
 
 it('falls back to the built-in catalog when the listing fails', async () => {

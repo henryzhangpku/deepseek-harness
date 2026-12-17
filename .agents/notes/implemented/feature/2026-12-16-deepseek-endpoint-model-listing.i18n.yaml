@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-12-16-deepseek-endpoint-model-listing.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-12-16-deepseek-endpoint-model-listing.md
+/agent-note-deepseek-model-listing-from-a-configured-endpoint:
+  en: 828f2409842bda70
+  zh: 0501fd5098e38eb1
+/agent-note-deepseek-model-listing-from-a-configured-endpoint/problem:
+  en: afb3b34d412928c7
+  zh: 849be8bc7a83b431
+/agent-note-deepseek-model-listing-from-a-configured-endpoint/decision:
+  en: 4c3cc67355aca7b1
+  zh: a11f8a87a15b54cf
+/agent-note-deepseek-model-listing-from-a-configured-endpoint/alternatives-considered:
+  en: 2d864ca22ea1f695
+  zh: 78e8f996bf758ada
+/agent-note-deepseek-model-listing-from-a-configured-endpoint/consequences:
+  en: cbd822d6e8829320
+  zh: d868e8050e691d50

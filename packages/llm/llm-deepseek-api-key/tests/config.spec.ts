@@ -1,4 +1,4 @@
-/** The API-key route follows the official listing only for the built-in catalog on the official endpoint. */
+/** The API-key route follows the official or configured endpoint listing for the built-in catalog. */
 import { expect, it } from 'vitest'
 import { resolveAdapterOptions as resolveProtocolOptions } from '@deepseek-ai/dsh-llm-deepseek'
 import { Config, plainOptions, resolveAdapterOptions } from '../src/config.ts'
@@ -13,9 +13,24 @@ it('follows the official listing while the catalog is the built-in one', () => {
     .toEqual({ url: 'https://api.deepseek.com/models', timeoutMs: 7, maxAgeMs: 0 })
 })
 
+it('follows the configured endpoint listing when selected', () => {
+  expect(resolveAdapterOptions({
+    baseURL: 'http://127.0.0.1:8799/anthropic', modelListing: 'endpoint', modelsTimeoutMs: 7, modelsMaxAgeMs: 0,
+  }).listing).toEqual({ url: 'http://127.0.0.1:8799/models', timeoutMs: 7, maxAgeMs: 0 })
+  expect(resolveAdapterOptions({ baseURL: 'https://api.deepseek.com/anthropic', modelListing: 'endpoint' }).listing)
+    .toEqual(LISTING)
+})
+
+it('defaults the listing source to the official API', () => {
+  expect(plainOptions(Config({})).modelListing).toBe('official')
+  expect(plainOptions(Config({ modelListing: 'endpoint' })).modelListing).toBe('endpoint')
+})
+
 it.each([
   [{ models: [{ id: 'custom' }] }],
   [{ models: [] }],
+  [{ models: [{ id: 'custom' }], modelListing: 'endpoint' as const }],
+  [{ models: [], modelListing: 'endpoint' as const }],
   [{ baseURL: 'https://gateway.example/anthropic' }],
   [{ baseURL: 'http://api.deepseek.com/anthropic' }],
 ])('keeps its own catalog for %j', (options) => {

@@ -1,5 +1,5 @@
 ---
-description: "DeepSeek API-key authentication, model discovery, and the official model listing."
+description: "DeepSeek API-key authentication, model discovery, and model listing."
 kind: "package-reference"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-为 `deepseek-official` 注册鉴权、模型发现和官方模型列表。通过 [llm-deepseek](../llm-deepseek/README.zh.md) 共用 Messages 请求实现；本包拥有凭据解析、目录可用性判断和模型准入。
+为 `deepseek-official` 注册鉴权、模型发现和模型列表。通过 [llm-deepseek](../llm-deepseek/README.zh.md) 共用 Messages 请求实现；本包拥有凭据解析、目录可用性判断和模型准入。
 
 鉴权解析向 [`ctx.deepseekAuth`](../../account/deepseek-auth/README.zh.md) 索取验证后的 API key，放入 `x-api-key`，供 Messages、Files 和列表请求使用。路由把自己的路由 id、基础地址和 `apiKeyEnv` 引用登记到该服务，使 DeepSeek Web 提供方以 Bearer 令牌把同一密钥发往同一部署。密钥只对该基础地址所在 origin 下的目的地释放。
 
@@ -37,7 +37,7 @@ kind: "package-reference"
 
 端点和凭据引用来自同一次配置解析；进行中的请求保留该快照，后续配置更新仅影响后续请求。账号登录态不影响该路由使用的凭据。对其他 origin 的目的地或内嵌凭据的 URL，`ctx.deepseekAuth` 不释放密钥，也不读取凭据存储。
 
-`models` 是该 provider 独立的可配置目录；默认值和协议能力来自共享传输包。当 `models` 等于内置目录、且 Messages 的 origin 是官方 API `https://api.deepseek.com` 时，路由改为提供官方 `GET https://api.deepseek.com/models` 列表。列表请求用 `x-api-key` 携带 API key，带上 harness 的 `User-Agent`，并拒绝重定向；没有 API key 时不发任何请求。其他端点，包括由 `baseURL` 或 `$DEEPSEEK_BASE_URL` 指定的端点，提供 `models`，不请求列表。目录判断不探测推理端点。
+`models` 是该 provider 独立的可配置目录；默认值和协议能力来自共享传输包。`modelListing` 选择列表来源，默认值为 `official`。当 `models` 等于内置目录时，`official` 只在 Messages 的 origin 是官方 API `https://api.deepseek.com` 时跟随 `GET https://api.deepseek.com/models`；`endpoint` 按所配置基础 URL 的 origin 跟随 `GET {origin}/models`，包括由 `$DEEPSEEK_BASE_URL` 指定的地址，因此网关可以提供列表。API key 只对该 origin 释放。其他组合提供 `models`，不请求列表。两种来源都使用 DeepSeek 列表格式；缺少 Anthropic Messages 能力的条目会被隐藏。列表请求用 `x-api-key` 携带 API key，带上 harness 的 `User-Agent`，并拒绝重定向；没有 API key 时不发任何请求。目录判断不探测推理端点。
 
 第一次访问会等待列表，最长 `modelsTimeoutMs`。首次使用后，Host 每隔 `modelsMaxAgeMs`（默认十分钟）自动刷新，页面空闲时也会刷新。刷新过程中，后续访问直接返回缓存列表。获取失败或得到空列表时保留上一份列表及其角标；还没有加载到任何列表时，路由提供当前版本内置的目录（`deepseek-flash` 与 `deepseek-v4-pro`）。列表请求返回 HTTP 401 只让这一次加载失败。每次改变缓存列表的加载、连续失败中的第一次失败及其退回的目录、每个因声明无法读取或不可用而被隐藏的列表条目，以及每个被丢弃的角标，都会以 `[llm-deepseek-api-key]` 标签写到 stderr；stdout 保留给协议消息，且不记录任何密钥。 列表变化时发出 `llm/models-updated`，已打开的选择器会重新加载，无需刷新页面。省略角标元数据或将其设为 `null` 会清除旧角标，无需单独的清除操作。插件卸载会停止刷新并等待进行中的加载结束。
 
@@ -49,6 +49,7 @@ kind: "package-reference"
 |---|---|---|
 | `modelsTimeoutMs` | `5,000` | 单次列表请求以及首次访问等待的上限 |
 | `modelsMaxAgeMs` | `600,000` | 首次使用后的自动刷新间隔，失败后也按此间隔重试；`0` 表示只在访问时刷新 |
+| `modelListing` | `official` | 内置目录的列表来源：官方 API，或所配置基础 URL 的 origin |
 
 设置命名空间采用 Cordis entry id，没有 entry 时采用插件名。产品保留 official 的 `llm-deepseek` entry id，账号使用 `llm-deepseek-account`。
 

@@ -2934,7 +2934,12 @@ export interface Config extends Omit<ProtocolConfig, 'models'>, ModelListingConf
 export interface Config extends ProtocolConfig, ModelListingConfig {
   /** Credential reference resolved per request; defaults to DEEPSEEK_API_KEY. */
   apiKeyEnv: Volatile<string>
+  /** Model listing source: the official API (`official`) or the configured base URL origin (`endpoint`). */
+  modelListing: Volatile<ModelListingSource>
 }
+
+/** Source of the `/models` listing the route follows. */
+export type ModelListingSource = 'official' | 'endpoint'
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-llm-deepseek-api-key -->
 

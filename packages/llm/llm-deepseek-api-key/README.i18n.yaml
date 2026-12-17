@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/llm/llm-deepseek-api-key/README.md
 /:
-  en: d0825db7a1a9d8ee
-  zh: d0825db7a1a9d8ee
+  en: ca8bfcd8a80f2792
+  zh: ca8bfcd8a80f2792
 /deepseek-ai-dsh-llm-deepseek-api-key:
   en: b6871195e386cc64
   zh: 742b05a3ca80883c
 /deepseek-ai-dsh-llm-deepseek-api-key/summary:
-  en: 3e86ef7b396d1ae2
-  zh: ce99f1095d90d0a7
+  en: d036e57a5020b571
+  zh: f0642abc505e09d8
 /deepseek-ai-dsh-llm-deepseek-api-key/table-of-contents:
   en: 23386452a66b2fbd
   zh: 4cf93c4bf17b3da2
 /deepseek-ai-dsh-llm-deepseek-api-key/use-this-package:
-  en: c99fb4c31b301b90
-  zh: fdcdd7b2caea91cb
+  en: 499ee0d5e2a087e8
+  zh: f1e4f947f03c0a73
 /deepseek-ai-dsh-llm-deepseek-api-key/understand-the-implementation:
   en: c12e159cb4d8b31c
   zh: 20fc6c969391c3d8
